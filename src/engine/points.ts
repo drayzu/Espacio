@@ -107,6 +107,7 @@ export interface PushOptions {
  */
 export interface PointsData {
   position: Float32Array;
+  /** Shares position when there is no custom origin and positions stay fixed on the CPU. */
   aFrom: Float32Array;
   color: Float32Array;
   size: Float32Array;
@@ -122,7 +123,13 @@ const ITEM: Record<keyof PointsData, number> = { position: 3, aFrom: 3, color: 3
 /** Wraps generated data into a cloud (cheap: no per-point work). */
 export function cloudFromData(data: PointsData, sizeUnit: number, gain: number): Cloud {
   const geo = new THREE.BufferGeometry();
-  for (const key of Object.keys(ITEM) as (keyof PointsData)[]) geo.setAttribute(key, new THREE.BufferAttribute(data[key], ITEM[key]));
+  const position = new THREE.BufferAttribute(data.position, 3);
+  for (const key of Object.keys(ITEM) as (keyof PointsData)[]) {
+    const attribute = key === 'position' || (key === 'aFrom' && data.aFrom === data.position)
+      ? position
+      : new THREE.BufferAttribute(data[key], ITEM[key]);
+    geo.setAttribute(key, attribute);
+  }
   const u: CloudUniforms = {
     uTime: { value: 0 },
     uFocal: { value: 1000 },
@@ -172,11 +179,11 @@ export function warp(cloud: Cloud, glsl: string, uniforms: Record<string, THREE.
   Object.assign(mat.uniforms, uniforms);
 }
 
-/** Collects points; `data()` hands them over as typed arrays. */
-export function cloudBuilder(seed: number) {
+/** Collects points; mutable CPU positions keep their assembly origins independent. */
+export function cloudBuilder(seed: number, { mutablePositions = false }: { mutablePositions?: boolean } = {}) {
   const r = rng(seed);
   const pos: number[] = [];
-  const from: number[] = [];
+  let from: number[] | null = mutablePositions ? [] : null;
   const col: number[] = [];
   const size: number[] = [];
   const seeds: number[] = [];
@@ -200,8 +207,12 @@ export function cloudBuilder(seed: number) {
     /** `light` scales the colour, with ±25 % natural variation; `s` the size, with ±40 %. */
     push(x: number, y: number, z: number, hex: number, s: number, d: number, light = 1, o: PushOptions = {}) {
       pos.push(x, y, z);
-      const f = o.from ?? [x, y, z];
-      from.push(f[0], f[1], f[2]);
+      // Until a custom origin appears, the positions already contain every default origin.
+      if (o.from && !from) from = pos.slice(0, pos.length - 3);
+      if (from) {
+        const f = o.from ?? [x, y, z];
+        from.push(f[0], f[1], f[2]);
+      }
       c.setHex(hex).multiplyScalar(light * (0.75 + r() * 0.5));
       col.push(c.r, c.g, c.b);
       size.push(s * (0.6 + r() * 0.8));
@@ -213,7 +224,8 @@ export function cloudBuilder(seed: number) {
     },
     data(): PointsData {
       const f = (a: number[]) => new Float32Array(a);
-      return { position: f(pos), aFrom: f(from), color: f(col), size: f(size), seed: f(seeds), drift: f(drift), flag: f(flags), aDelay: f(delay), aStar: f(star) };
+      const position = f(pos);
+      return { position, aFrom: from ? f(from) : position, color: f(col), size: f(size), seed: f(seeds), drift: f(drift), flag: f(flags), aDelay: f(delay), aStar: f(star) };
     },
   };
 }

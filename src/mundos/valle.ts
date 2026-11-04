@@ -33,10 +33,16 @@ const rawHeight = (x: number, z: number) => {
   const east = x * EAST.x + z * EAST.z;
   const d = Math.hypot(x, z);
   // The range rises to the east; low hills elsewhere.
-  const range = smoothstep(1.8, 7, east) * (1.5 + 1.3 * noise(x * 0.22, 0.5, z * 0.22, 4));
-  const ridge = Math.pow(1 - Math.abs(noise(x * 0.35 + 7, 1.3, z * 0.35, 3) * 2), 3) * smoothstep(3, 8, east) * 0.9;
-  const foothills = (0.12 + 0.18 * noise(x * 0.5, 6.1, z * 0.5, 3)) * smoothstep(3, 9, d) * (1 - smoothstep(0, 4, east));
-  const hills = noise(x * 1.4, 2.1, z * 1.4, 3) * 0.07 * (1 - smoothstep(2, 6, d)) + noise(x * 14, 3.3, z * 14, 2) * 0.006;
+  // Skip noise only at zero weight; preserve the arithmetic of every contributing term.
+  const rangeWeight = smoothstep(1.8, 7, east);
+  const range = rangeWeight === 0 ? 0 : rangeWeight * (1.5 + 1.3 * noise(x * 0.22, 0.5, z * 0.22, 4));
+  const ridgeWeight = smoothstep(3, 8, east);
+  const ridge = ridgeWeight === 0 ? 0 : Math.pow(1 - Math.abs(noise(x * 0.35 + 7, 1.3, z * 0.35, 3) * 2), 3) * ridgeWeight * 0.9;
+  const foothillDistance = smoothstep(3, 9, d);
+  const foothillSide = 1 - smoothstep(0, 4, east);
+  const foothills = foothillDistance === 0 || foothillSide === 0 ? 0 : (0.12 + 0.18 * noise(x * 0.5, 6.1, z * 0.5, 3)) * foothillDistance * foothillSide;
+  const hillWeight = 1 - smoothstep(2, 6, d);
+  const hills = (hillWeight === 0 ? 0 : noise(x * 1.4, 2.1, z * 1.4, 3) * 0.07 * hillWeight) + noise(x * 14, 3.3, z * 14, 2) * 0.006;
   return range + ridge + foothills + hills;
 };
 const H0 = rawHeight(0, 0);

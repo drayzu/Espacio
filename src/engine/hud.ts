@@ -166,6 +166,9 @@ export function createHud(
   });
 
   let shown: Named | null | undefined;
+  let shownExp: string | undefined;
+  let shownUnit: string | undefined;
+  let activeTick = -1;
   return {
     /**
      * `seen`: log10 of the height actually on screen, when the framing shows more than `e`.
@@ -182,19 +185,23 @@ export function createHud(
       outro.classList.toggle('is-in', (portada.relevo ?? 0) > 0.5);
 
       const special = worlds.find((w) => w.scaleLabel && Math.abs(e - w.home) < (w.nameSpan ?? 0.4));
-      if (special?.scaleLabel) {
-        expEl.innerHTML = special.scaleLabel.exp;
-        unitEl.textContent = special.scaleLabel.unit;
-      } else {
-        expEl.innerHTML = `10${sup(Math.round(seen))}<span class="m"> m</span>`;
-        unitEl.textContent = human(seen);
-      }
+      const exp = special?.scaleLabel ? special.scaleLabel.exp : `10${sup(Math.round(seen))}<span class="m"> m</span>`;
+      let unit = special?.scaleLabel ? special.scaleLabel.unit : human(seen);
       marker.style.top = at(p);
 
       // A moment's caption takes the place of the world's name while it lasts.
       const caption = captionAt(p);
       // Some moments say whose scale this is: «tú · ≈ 1 m de alto».
-      if (caption?.escala && !special) unitEl.textContent = `${caption.escala} · ${human(seen)}`;
+      if (caption?.escala && !special) unit = `${caption.escala} · ${unit}`;
+      // Keep identical readouts in place instead of rebuilding their DOM every frame.
+      if (exp !== shownExp) {
+        expEl.innerHTML = exp;
+        shownExp = exp;
+      }
+      if (unit !== shownUnit) {
+        unitEl.textContent = unit;
+        shownUnit = unit;
+      }
       const near: Named | null = caption ?? worlds.find((w) => Math.abs(e - w.home) < (w.nameSpan ?? 0.4)) ?? null;
       // The ruler names only where you are (and what the pointer is on): the world whose stretch
       // of the journey (from its arrival on) you are in.
@@ -202,7 +209,11 @@ export function createHud(
       worlds.forEach((w, i) => {
         if (startOf(w) <= p + 1e-6) closest = i;
       });
-      ticks.forEach((t, i) => t.classList.toggle('is-here', i === closest));
+      if (closest !== activeTick) {
+        ticks[activeTick]?.classList.remove('is-here');
+        ticks[closest]?.classList.add('is-here');
+        activeTick = closest;
+      }
       if (near !== shown) {
         shown = near;
         nameEl.classList.remove('is-in');

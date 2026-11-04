@@ -230,7 +230,7 @@ export function galaxia(): WorldModule {
           bulge.push(x, y, z, roll < 0.8 ? 0xffd8a8 : 0xfff0e0, 1e-7, 0, roll < 0.8 ? 0.14 : 0.22, { star: true });
         }
         // The S stars: hot, blue-white, a few points each (moved every frame, see assemble).
-        const sb = cloudBuilder(194);
+        const sb = cloudBuilder(194, { mutablePositions: true });
         S_STARS.forEach((_, i) => {
           for (let k = 0; k < 3; k++) sb.push(0, 0, 0, 0xd8e4ff, 1e-7, 0, i === 0 ? 1.0 : 0.7, { star: true });
         });
