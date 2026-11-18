@@ -4,7 +4,7 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import './style.css';
 import * as THREE from 'three';
-import { damp } from './lib/math';
+import { damp, smoothstep } from './lib/math';
 import { Chain, type WorldData, type WorldModule } from './engine/cadena';
 import { Timeline } from './engine/timeline';
 import { createPost } from './engine/post';
@@ -19,6 +19,7 @@ import { contactSheet } from './engine/contactos';
 import { crearMundos } from './mundos';
 import { AJUSTE } from './engine/cuerpos';
 import { lang, switchLang, tx } from './i18n';
+import { crearMarco } from './marco/marco';
 
 /**
  * Espacio. The journey opens on you, a point in the black, and falls to the foam (engine/apertura.ts);
@@ -92,12 +93,6 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
 }
 for (const el of document.querySelectorAll<HTMLElement>('[data-i18n-label]')) el.setAttribute('aria-label', tx(el.getAttribute('aria-label')!));
 document.querySelector('meta[name="description"]')?.setAttribute('content', tx(document.querySelector('meta[name="description"]')!.getAttribute('content')!));
-const langBtn = document.querySelector<HTMLButtonElement>('#lang')!;
-langBtn.querySelector('.chip-t')!.textContent = lang === 'en' ? 'Español' : 'English';
-// (On phones only the key shows: the language it switches to.)
-langBtn.querySelector('.chip-k')!.textContent = lang === 'en' ? 'ES' : 'EN';
-langBtn.setAttribute('aria-label', lang === 'en' ? 'Ver en español' : 'View in English');
-langBtn.addEventListener('click', switchLang);
 
 const tl = new Timeline({ e: chain.worlds[0].home, yaw: 0, pitch: 0, roll: 0, fov: 36 });
 // The opening: from you down to the foam, where the first world takes over.
@@ -116,25 +111,20 @@ const scroll = createScroll(document.querySelector<HTMLElement>('#spacer')!, tl.
 const dust = createScaleDust(post.dpr);
 scene.add(dust.points);
 const sound = createSound();
-// The sound is not polished yet: its icon stays, faint, and says it comes soon (`soundReady` brings it back).
-const soundReady = false;
-const soundBtn = document.querySelector<HTMLButtonElement>('#sound')!;
-let told = 0;
-const toggleSound = () => {
-  if (soundReady) return sound.toggle();
-  soundBtn.classList.add('is-told');
-  clearTimeout(told);
-  told = window.setTimeout(() => soundBtn.classList.remove('is-told'), 1800);
-  return false;
-};
-if (!soundReady) {
-  soundBtn.classList.add('is-soon');
-  soundBtn.setAttribute('aria-disabled', 'true');
-  soundBtn.querySelector('.chip-t')!.textContent = tx('Sonido · pronto');
-}
+// The sound is not polished yet: without `sonido` the frame shows its icon faint, saying it comes soon.
 const lamina = createLamina(chain.worlds, camera);
+const togglePlate = () => {
+  const on = lamina.toggle();
+  hud.showPlate(on);
+  return on;
+};
+const marco = crearMarco({
+  obra: 'espacio',
+  lang,
+  acciones: { play: () => scroll.togglePlay(), lamina: togglePlate, idioma: switchLang },
+});
 // `?lamina` opens the page with the plate layer on.
-if (new URLSearchParams(location.search).has('lamina')) queueMicrotask(() => hud.showPlate(lamina.toggle()));
+if (new URLSearchParams(location.search).has('lamina')) queueMicrotask(() => marco.lamina(togglePlate()));
 // Past this exponent the scale is symbolic (the hypothetical worlds): no scale bar there.
 const scaleBreaks = (() => {
   const w = chain.worlds.find((x) => x.scaleLabel);
@@ -142,10 +132,7 @@ const scaleBreaks = (() => {
 })();
 const hud = createHud(chain.worlds, (w) => tl.at(w.id), tl.length, {
   jump: (b) => scroll.jump(b),
-  togglePlay: () => scroll.togglePlay(),
-  toggleSound,
   arrive: () => sound.chime(),
-  togglePlate: () => lamina.toggle(),
 }, (p) => tl.captionAt(p), (w) => starts.get(w.id) ?? 0);
 // The foam first: the journey opens far above it, but it is the first world to show.
 chain.prebuild(FONDO);
@@ -169,14 +156,7 @@ const apertura = createApertura(scene, VIEW_H);
 const mouse = new THREE.Vector2();
 const mouseTarget = new THREE.Vector2();
 addEventListener('pointermove', (ev) => mouseTarget.set((ev.clientX / innerWidth) * 2 - 1, -((ev.clientY / innerHeight) * 2 - 1)));
-addEventListener('keydown', (ev) => {
-  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
-  const k = ev.key.toLowerCase();
-  if (k === 'a') scroll.togglePlay();
-  if (k === 's') hud.showSound(toggleSound());
-  if (k === 'i') hud.showPlate(lamina.toggle());
-  if (k === 'l') switchLang();
-});
+// The keys (A, S, I, F, L) are the frame's.
 
 // Reduced motion: the view does not lean with the pointer.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -290,7 +270,9 @@ function step(now: number) {
   apertura.update(tl, p, e, fit, time);
   // What the readout measures: the height on screen, or in the coda the universe's own size.
   const seen = encoge > 0.0001 ? DIAMETRO - encoge : e + Math.log10(fit);
-  hud.update(e, p, scroll.playing, seen, { titulo: tl.get('titulo', p), cromo: tl.get('cromo', p), relevo: tl.get('relevo', p) });
+  const cromo = tl.get('cromo', p);
+  hud.update(e, p, seen, { titulo: tl.get('titulo', p), cromo });
+  marco.update({ p: p / tl.length, playing: scroll.playing, cromo, inicio: 1 - smoothstep(0.05, 0.6, p), fin: tl.get('relevo', p) });
   sound.update(e, zoomSpeed, chain.segment + (chain.blend > 0.5 ? 1 : 0));
 
   post.render(time, zoomSpeed);

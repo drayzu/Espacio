@@ -61,15 +61,11 @@ function human(e: number) {
   return `≈ ${nf.format(v / u)} ${name} ${tall}`;
 }
 
+/** The buttons, the cue and the closing card are the series' frame (src/marco/). */
 export interface HudActions {
   jump(beat: number): void;
-  togglePlay(): void;
-  /** Returns whether sound is now on. */
-  toggleSound(): boolean;
   /** A world's name has just appeared. */
   arrive(): void;
-  /** Returns whether the plate layer is now on. */
-  togglePlate(): boolean;
 }
 
 /** What the name and sentence lines show: a world, or a moment's own caption. */
@@ -91,11 +87,9 @@ export function createHud(
   captionAt: (p: number) => Named | null = () => null,
   startOf: (w: World) => number = beatOf,
 ) {
-  const { jump, togglePlay } = act;
+  const { jump } = act;
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const intro = $('#intro');
-  const cue = $('.cue');
-  const brand = $('.brand');
   const hud = $('.hud');
   const nameEl = $('#name');
   const factEl = $('#fact');
@@ -104,23 +98,8 @@ export function createHud(
   const unitEl = $('#unit');
   const ruler = $('#ruler');
   const marker = $('#marker');
-  const playBtn = $<HTMLButtonElement>('#play');
-  const outro = $('#outro');
-  playBtn.addEventListener('click', togglePlay);
-  const soundBtn = $<HTMLButtonElement>('#sound');
-  const showSound = (on: boolean) => {
-    soundBtn.classList.toggle('is-on', on);
-    soundBtn.setAttribute('aria-pressed', String(on));
-  };
-  soundBtn.addEventListener('click', () => showSound(act.toggleSound()));
-  const plateBtn = $<HTMLButtonElement>('#plate');
-  const showPlate = (on: boolean) => {
-    plateBtn.classList.toggle('is-on', on);
-    plateBtn.setAttribute('aria-pressed', String(on));
-    // With the plate on, the figures the sentence leaves out show under it.
-    hud.classList.toggle('con-lamina', on);
-  };
-  plateBtn.addEventListener('click', () => showPlate(act.togglePlate()));
+  // With the plate on, the figures the sentence leaves out show under it.
+  const showPlate = (on: boolean) => hud.classList.toggle('con-lamina', on);
 
   const at = (beat: number) => `${clamp(beat / length, 0, 1) * 100}%`;
   const pad = length * 0.012;
@@ -174,15 +153,12 @@ export function createHud(
      * `seen`: log10 of the height actually on screen, when the framing shows more than `e`.
      * `portada`: the title and the chrome, as the opening has them at this point.
      */
-    update(e: number, p: number, playing: boolean, seen = e, portada: Portada = { titulo: 0, cromo: 1 }) {
+    update(e: number, p: number, seen = e, portada: Portada = { titulo: 0, cromo: 1 }) {
       // The title comes (0 → 1) and goes (1 → 2), rising a little all the while.
       const t = portada.titulo;
       intro.style.opacity = String(smoothstep(0, 1, t) * (1 - smoothstep(1, 2, t)));
       intro.style.transform = `translateY(${t < 1 ? (1 - t) * 16 : -(t - 1) * 24}px)`;
-      cue.style.opacity = String(1 - smoothstep(0.05, 0.6, p));
-      brand.style.opacity = String(portada.cromo);
       ruler.style.opacity = String(portada.cromo);
-      outro.classList.toggle('is-in', (portada.relevo ?? 0) > 0.5);
 
       const special = worlds.find((w) => w.scaleLabel && Math.abs(e - w.home) < (w.nameSpan ?? 0.4));
       const exp = special?.scaleLabel ? special.scaleLabel.exp : `10${sup(Math.round(seen))}<span class="m"> m</span>`;
@@ -231,10 +207,7 @@ export function createHud(
           }
         }, 250);
       }
-      playBtn.classList.toggle('is-on', playing);
     },
-    /** Reflect a change made elsewhere (the S and I keys). */
-    showSound,
     showPlate,
   };
 }

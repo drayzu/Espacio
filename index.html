@@ -6,7 +6,8 @@
     <title>Espacio</title>
     <meta name="description" content="Un viaje continuo por las potencias de diez, de la espuma de Planck al multiverso: todo está hecho de algo más pequeño." />
     <meta name="theme-color" content="#000000" />
-    <meta property="og:title" content="Espacio" />
+    <meta property="og:title" content="Espacio · Horizontes 01" />
+    <meta property="og:site_name" content="Horizontes" />
     <meta property="og:description" content="Un viaje continuo por las potencias de diez, de la espuma de Planck al multiverso: todo está hecho de algo más pequeño." />
     <meta property="og:type" content="website" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ece7db' stroke-opacity='.35' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23ece7db' stroke-opacity='.6' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23ff5b2e'/%3E%3C/svg%3E" />
@@ -21,17 +22,7 @@
       <h1 data-i18n>Espacio</h1>
       <p class="lede" data-i18n>De un quark al borde de todo.</p>
     </section>
-    <p class="cue" data-i18n>Desliza para empezar<span class="cue-line"></span></p>
-
-    <header class="brand">
-      <span class="brand-name" data-i18n>Espacio</span>
-    </header>
-    <div class="chips">
-      <button id="plate" class="chip" aria-pressed="false"><span class="chip-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><span class="chip-t" data-i18n>Lámina</span></button>
-      <button id="sound" class="chip" aria-pressed="false"><span class="chip-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10H4Z"/><path d="M16 9.5a4 4 0 0 1 0 5"/><path d="M18.5 7a7.5 7.5 0 0 1 0 10"/></svg></span><span class="chip-t" data-i18n>Sonido</span></button>
-      <button id="play" class="chip"><span class="chip-k"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg><svg class="ic-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></span><span class="chip-t" data-i18n>Reproducir</span></button>
-      <button id="lang" class="chip"><span class="chip-k">L</span><span class="chip-t">English</span></button>
-    </div>
+    <!-- The brand, the buttons, the cue, the closing card and the map: the series' frame (src/marco/). -->
 
     <div id="lamina" aria-hidden="true">
       <svg></svg>
@@ -46,16 +37,6 @@
       <div id="unit"></div>
     </div>
     <nav id="ruler" aria-label="Escala" data-i18n-label><div id="marker"></div></nav>
-
-    <!-- The coda hands on to the next piece of the series (src/engine/coda.ts). -->
-    <section id="outro">
-      <p class="outro-k" data-i18n>Continúa en</p>
-      <a class="outro-obra" href="https://drayzu.github.io/Tiempo/">
-        <span class="outro-t">Tiempo</span>
-        <span class="outro-q" data-i18n>De antes del Big Bang a la última luz.</span>
-        <span class="outro-go" data-i18n>Entrar</span>
-      </a>
-    </section>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
