@@ -64,8 +64,6 @@ function human(e: number) {
 /** The buttons, the cue and the closing card are the series' frame (src/marco/). */
 export interface HudActions {
   jump(beat: number): void;
-  /** A world's name has just appeared. */
-  arrive(): void;
 }
 
 /** What the name and sentence lines show: a world, or a moment's own caption. */
@@ -203,7 +201,6 @@ export function createHud(
             nameEl.classList.add('is-in');
             factEl.classList.add('is-in');
             fichaEl.classList.add('is-in');
-            act.arrive();
           }
         }, 250);
       }

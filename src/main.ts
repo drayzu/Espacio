@@ -11,7 +11,7 @@ import { createPost } from './engine/post';
 import { createScroll } from './engine/scroll';
 import { createScaleDust } from './engine/polvo';
 import { createHud } from './engine/hud';
-import { createSound } from './engine/sonido';
+import { crearSonido, type SonandoEspacio } from './engine/sonido';
 import { createLamina } from './engine/lamina';
 import { aperturaChoreo, createApertura } from './engine/apertura';
 import { codaChoreo, DIAMETRO } from './engine/coda';
@@ -110,8 +110,19 @@ codaChoreo(tl, chain.worlds.find((w) => w.id === 'universo')!.home);
 const scroll = createScroll(document.querySelector<HTMLElement>('#spacer')!, tl.length);
 const dust = createScaleDust(post.dpr);
 scene.add(dust.points);
-const sound = createSound();
-// The sound is not polished yet: without `sonido` the frame shows its icon faint, saying it comes soon.
+const sound = crearSonido();
+/** The journey's moments, for the sound: a caption by its Spanish name, a world by its id (a caption wins). */
+const MOMENTOS: [number, string][] = (() => {
+  const m = new Map<number, string>();
+  for (const [b, n] of [...[...starts].map(([id, b]): [number, string] => [b, id]), ...tl.momentos]) m.set(b, n);
+  return [...m].sort((a, b) => a[0] - b[0]);
+})();
+/** The scene the sound plays at beat p: the last moment that has begun, and how many beats ago. */
+const escenaEn = (p: number) => {
+  const m = MOMENTOS.filter(([b]) => b <= p).at(-1);
+  return { escena: m?.[1] ?? null, desde: m ? p - m[0] : 0 };
+};
+// The sound is off until asked for.
 const lamina = createLamina(chain.worlds, camera);
 const togglePlate = () => {
   const on = lamina.toggle();
@@ -121,7 +132,7 @@ const togglePlate = () => {
 const marco = crearMarco({
   obra: 'espacio',
   lang,
-  acciones: { play: () => scroll.togglePlay(), lamina: togglePlate, idioma: switchLang },
+  acciones: { play: () => scroll.togglePlay(), lamina: togglePlate, sonido: () => sound.toggle(), idioma: switchLang },
 });
 // `?lamina` opens the page with the plate layer on.
 if (new URLSearchParams(location.search).has('lamina')) queueMicrotask(() => marco.lamina(togglePlate()));
@@ -132,7 +143,6 @@ const scaleBreaks = (() => {
 })();
 const hud = createHud(chain.worlds, (w) => tl.at(w.id), tl.length, {
   jump: (b) => scroll.jump(b),
-  arrive: () => sound.chime(),
 }, (p) => tl.captionAt(p), (w) => starts.get(w.id) ?? 0);
 // The foam first: the journey opens far above it, but it is the first world to show.
 chain.prebuild(FONDO);
@@ -175,6 +185,7 @@ const alphaOf = (id: string) => alphas.get(id) ?? 0;
 
 let last = performance.now();
 let prevE = tl.get('e', 0);
+let prevP = 0;
 function step(now: number) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
@@ -273,7 +284,8 @@ function step(now: number) {
   const cromo = tl.get('cromo', p);
   hud.update(e, p, seen, { titulo: tl.get('titulo', p), cromo });
   marco.update({ p: p / tl.length, playing: scroll.playing, cromo, inicio: 1 - smoothstep(0.05, 0.6, p), fin: tl.get('relevo', p) });
-  sound.update(e, zoomSpeed, chain.segment + (chain.blend > 0.5 ? 1 : 0));
+  if (sound.on) sound.update({ ...escenaEn(p), ritmo: (p - prevP) / Math.max(dt, 1e-3), salto: Math.abs(p - prevP) > 3, tiempo: now / 1000, e, velocidad: zoomSpeed });
+  prevP = p;
 
   post.render(time, zoomSpeed);
   lamina.update(e, seen, e > scaleBreaks);
@@ -336,5 +348,14 @@ if (new URLSearchParams(location.search).has('debug')) {
       return id;
     },
   });
-  Object.assign(window, { potencias: { chain, tl, camera, root, sound, post, renderer, sheet, step, cuerpos: AJUSTE, seek: (b: number | null) => scroll.freeze(b) } });
+  /** The sound of a stretch at autoplay's pace, rendered offline: a WAV file's bytes. */
+  const sonar = (desde = 0, hasta = tl.length) => {
+    const fps = 15;
+    const cuadros: SonandoEspacio[] = [];
+    for (let b = desde, k = 0; b < hasta; b += 0.55 / fps, k++) cuadros.push({ ...escenaEn(b), ritmo: 0.55, tiempo: k / fps, e: tl.get('e', b), velocidad: (tl.get('e', b + 0.01) - tl.get('e', b) + tl.get('encoge', b + 0.01) - tl.get('encoge', b)) * 55 });
+    return sound.renderizar(cuadros, fps);
+  };
+  /** The moments the sound's score has no scene for. */
+  const sinEscena = () => MOMENTOS.map(([, n]) => n).filter((n) => !sound.tiene(n));
+  Object.assign(window, { potencias: { sonar, sinEscena, momentos: () => MOMENTOS, total: tl.length, chain, tl, camera, root, sound, post, renderer, sheet, step, cuerpos: AJUSTE, seek: (b: number | null) => scroll.freeze(b) } });
 }

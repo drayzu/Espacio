@@ -40,7 +40,7 @@
 - Every world sits at its real position, kept in double precision relative to a pivot world, so no raw 10⁶⁰ ever reaches the GPU.
 - Everything is particles: worlds are generated in Web Workers and drawn as point clouds, with adaptive resolution to hold the frame rate.
 - Real data where it counts: star positions, the S stars' orbits around Sagittarius A*, Saturn's ring profile, Andromeda's direction and distance. A plate layer adds scientific notes and a scale bar that stays true at every scale.
-- English and Spanish. Keys: `A` autoplay, `I` plate, `L` language.
+- English and Spanish. Keys: `A` autoplay, `S` sound (made in the browser, off at the start), `I` plate, `L` language.
 - TypeScript, Three.js and Vite, no framework. `npm install`, `npm run dev`; pushing to `main` deploys to GitHub Pages.
 
 After *Powers of Ten*, by Charles and Ray Eames (1977).

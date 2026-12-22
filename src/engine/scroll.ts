@@ -32,7 +32,7 @@ export function createScroll(spacer: HTMLElement, length: number) {
   // ?ver=6 freezes the journey at beat 6 without scrolling the page (for reviewing a moment).
   let frozen = params.has('ver') ? clamp(Number(params.get('ver')), 0, length) : null;
   if (params.has('p')) {
-    const start = clamp(Number(params.get('p')), 0, length);
+    const start = clamp(Number(params.get('p')) || 0, 0, length);
     // Wait a frame so the spacer has its height.
     requestAnimationFrame(() => {
       scrollTo(0, start * PX_PER_BEAT);
