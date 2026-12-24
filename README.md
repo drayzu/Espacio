@@ -1,29 +1,33 @@
 <p align="center">
-  <a href="https://drayzu.github.io/Espacio/"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/portada-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/portada-dark.webp"><source type="image/avif" srcset="docs/media/portada-light.avif"><img src="docs/media/portada-light.webp" width="100%" alt="Espacio — From a quark to the edge of everything. One scroll: a cell, the tissue around it, a leaf, a tree, a valley, the Earth."></picture></a>
+  <a href="https://drayzu.github.io/Espacio/"><picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/cover-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/cover-dark.webp"><source type="image/avif" srcset="docs/media/cover-light.avif"><img src="docs/media/cover-light.webp" width="100%" alt="Espacio — From a quark to the edge of everything. One climb without a cut: a cell, the tissue around it, a leaf, a tree, a forest, a valley, the Earth."></picture></a>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/quark-dark-v4.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/quark-dark-v4.webp"><source type="image/avif" srcset="docs/media/quark-light-v4.avif"><img src="docs/media/quark-light-v4.webp" width="100%" alt="Nobody has seen a quark alone"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/crash-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/crash-dark.webp"><source type="image/avif" srcset="docs/media/crash-light.avif"><img src="docs/media/crash-light.webp" width="100%" alt="The edge of the seen"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/division-dark-v4.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/division-dark-v4.webp"><source type="image/avif" srcset="docs/media/division-light-v4.avif"><img src="docs/media/division-light-v4.webp" width="100%" alt="A cell divides"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/atom-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/atom-dark.webp"><source type="image/avif" srcset="docs/media/atom-light.avif"><img src="docs/media/atom-light.webp" width="100%" alt="If the nucleus were a lentil"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/earthrise-dark-v4.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/earthrise-dark-v4.webp"><source type="image/avif" srcset="docs/media/earthrise-light-v4.avif"><img src="docs/media/earthrise-light-v4.webp" width="100%" alt="Earthrise"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/row-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/row-dark.webp"><source type="image/avif" srcset="docs/media/row-light.avif"><img src="docs/media/row-light.webp" width="100%" alt="Seven planets in a row"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/saturn-dark-v4.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/saturn-dark-v4.webp"><source type="image/avif" srcset="docs/media/saturn-light-v4.avif"><img src="docs/media/saturn-light-v4.webp" width="100%" alt="Saturn, edge on"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/flare-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/flare-dark.webp"><source type="image/avif" srcset="docs/media/flare-light.avif"><img src="docs/media/flare-light.webp" width="100%" alt="The nearest star"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/sgr-dark-v4.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/sgr-dark-v4.webp"><source type="image/avif" srcset="docs/media/sgr-light-v4.avif"><img src="docs/media/sgr-light-v4.webp" width="100%" alt="The heart of the galaxy"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/heart-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/heart-dark.webp"><source type="image/avif" srcset="docs/media/heart-light.avif"><img src="docs/media/heart-light.webp" width="100%" alt="Into the heart of the galaxy"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/deep-dark-v4.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/deep-dark-v4.webp"><source type="image/avif" srcset="docs/media/deep-light-v4.avif"><img src="docs/media/deep-light-v4.webp" width="100%" alt="A grain of sand of sky"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/centre-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/centre-dark.webp"><source type="image/avif" srcset="docs/media/centre-light.avif"><img src="docs/media/centre-light.webp" width="100%" alt="At the centre, you"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="docs/media/bubbles-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="docs/media/bubbles-dark.webp"><source type="image/avif" srcset="docs/media/bubbles-light.avif"><img src="docs/media/bubbles-light.webp" width="100%" alt="One bubble among many"></picture>
 </p>
 
 <p align="center">
@@ -36,13 +40,13 @@
 <summary><sub>How it's made</sub></summary>
 <br>
 
-- The first piece of Horizontes (Espacio · Tiempo · Destino · Infinito): one scroll, about eleven minutes, through 31 nested worlds, from the foam of the Planck length to the observable universe and the hypotheses beyond it.
-- Every world sits at its real position, kept in double precision relative to a pivot world, so no raw 10⁶⁰ ever reaches the GPU.
-- Everything is particles: worlds are generated in Web Workers and drawn as point clouds, with adaptive resolution to hold the frame rate.
-- Real data where it counts: star positions, the S stars' orbits around Sagittarius A*, Saturn's ring profile, Andromeda's direction and distance. A plate layer adds scientific notes and a scale bar that stays true at every scale.
-- English and Spanish. Keys: `A` autoplay, `S` sound (made in the browser, off at the start), `I` plate, `L` language.
+- The first piece of Horizontes (Espacio · Tiempo · Destino · Infinito · Mente · Abismo · Vida): one scroll, about sixteen minutes, from the Planck length to the edge of the observable universe and the hypotheses beyond it.
+- The small builds the large. Each world, once seen, is repeated by the thousand to make the next one: the forest is made of the tree you have just left, and the tree of its leaves.
+- Only light on black: grains, threads and sheets of light, made in Web Workers. The camera flies between worlds by powers of ten, each at its real size, so no raw 10⁶⁰ ever reaches the GPU.
+- Real where it counts: the atoms of DNA, the gaps in Saturn's rings, the neighbouring stars, the Radcliffe Wave. Every act has its sheets, which tell what is measured from what is only drawn.
+- English and Spanish. Keys: `A` autoplay, `S` sound (made in the browser, off at the start), `I` the sheets, `L` language.
 - TypeScript, Three.js and Vite, no framework. `npm install`, `npm run dev`; pushing to `main` deploys to GitHub Pages.
 
-After *Powers of Ten*, by Charles and Ray Eames (1977).
+After *Powers of Ten*, by Charles and Ray Eames (1977). Maps of the planets: [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0.
 
 </details>

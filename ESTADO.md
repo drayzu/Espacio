@@ -2,8 +2,64 @@
 
 Viaje continuo de escalas en el navegador: de lo más pequeño (Planck, 10⁻³⁵ m) a lo más grande (universo observable y multiverso, 10²⁷ m y más allá). Lo visual va por sobre todo: el zoom es la experiencia, máximo una frase por mundo.
 
+## El remake (rama `holograma`, solo en este PC)
+
+**Hecho el 23 de diciembre de 2026. Diego ya lo vio entero (24 de diciembre).** 808 tiempos, unos 15 minutos y 50 segundos con **A** (el publicado: 383 tiempos, unos 11 minutos y medio).
+
+- **Diego frenó el remake realista** (rama `remake`, guardada): sus Horizontes son como hologramas; destacan por el efecto wow, la inmersión, las transiciones y la cinematografía. Vio una prueba de un minuto hecha solo de luz: «Sí, todo así», «creo que lo has clavado con ese estilo, ahora solo ponerle más efecto wow, pero súper bien».
+- **La idea propia: lo pequeño construye lo grande.** Cada mundo se mira de cerca, aparece otro igual al lado, y miles, y con ellos se arma el siguiente: carretes → cromatina → núcleo → célula → tejido → hoja → árbol → bosque → Tierra… Al final todos los mundos vistos caen juntos a un punto, y el punto es el del comienzo de Tiempo.
+- Hojas para comparar: `docs/remake/antes.jpg` (la publicada) y `docs/remake/ahora.jpg`.
+- **La prueba sigue viva** en `prueba.html` (`src/prueba/`, usa también `src/motor/escenario.ts`): Diego la quiere mostrar. No borrarla sin preguntarle.
+
+### Cómo se mira
+
+- `npm run dev -- --port 5181` y http://localhost:5181/ (en Brave). `?p=460` parte ahí; la tecla **N** muestra u oculta el tiempo, para poder decir «en el 460 veo algo raro».
+- Teclas: **A** anda solo, **S** sonido, **I** lámina, **L** idioma, **F** pantalla completa.
+- `node tools/hoja.mjs capturas/x.jpg 410,416 - - 2 1200` dibuja esos momentos sin abrir ventana (`CAP=780x1688` para el celular). `sh tools/h2.sh nombre "1,2" "3,4"` hace dos hojas a la vez. `node tools/mira.mjs 460 "viaje.mundos()"`: un cuadro grande y una pregunta.
+- `sh tools/todas.sh`: todas las pruebas (unos seis minutos; no tocar `src/` mientras). `node tools/oir.mjs 1/4`: mide el sonido.
+
+### Cómo está hecho
+
+- **Solo luz sobre negro**, sumada: granos, hilos, hojas, retratos y lumbres (`src/motor/luz.ts`). `src/motor/mundos.ts` arma cada mundo en otro hilo (`src/mundos/obrero.ts`) y lo sube a la gráfica de a uno. `src/motor/pelicula.ts`: resplandor, estela de velocidad, grano.
+- **El guion son tomas** (`src/guion.ts`, `src/actos/*.ts`): cada una dice su escala, cuándo empieza, por dónde va la cámara, qué mundos enciende y dónde está dentro de la siguiente (`nido`). `src/viaje.ts` vuela de una a otra por potencias de diez; `lejos: true` es para lugares muy apartados (de la Luna al Sol, de Saturno a la Voyager): se aleja, cruza y baja.
+- **Los mundos** (`src/mundos/*.ts`) devuelven listas de números y una línea de GLSL que los mueve. **Los retratos** (`src/mundos/fotos.ts`): un mundo ya visto se fotografía y se repite por miles en el siguiente. Por eso el bosque está hecho del árbol que viste.
+- **El diafragma** (`src/iris.ts`, `src/cierres.ts`): la cámara se cierra al pasar por algo muy brillante, para que se vea la forma y no blanco. **La tabla está medida: si se cambia una luz o una toma, rehacerla** con `sh tools/iris.sh`.
+- Textos en `src/textos.ts`, láminas con sus fuentes en `src/laminas.ts` (primero lo medido, después lo que es dibujo), qué suena en cada parte en `src/momentos.ts`.
+
+### El README
+
+- `node tools/readme.mjs cover crash atom row flare heart centre bubbles` (con el servidor en 5181) hace las animaciones, claras y oscuras, en `docs/media/`. `PUERTO=10362` para correr dos a la vez.
+- **Reglas de Diego:** la descripción al lado de cada animación, tres líneas como máximo (la herramienta se detiene si pasa); la principal, un solo viaje sin cortes, la más llamativa, de 11,4 segundos como en toda la serie. Aquí es la subida de la célula a la Tierra (del 237 al 369), con el tiempo repartido por potencias de diez. Las demás duran 6, y en cada una pasa algo: el tema sorprende y la imagen se mueve (a Diego le parecieron fomes el quark y Saturno, que eran casi retratos quietos).
+- Las anteriores (`portada-*`, `*-v4`, `hero-*`, `header-*`, `ruler-*`) y sus `.py` ya no se usan.
+
+### La catedral (24 de diciembre, aprobada por Diego)
+
+Reemplaza al estadio del vacío del átomo (149 a 168): a Diego nunca lo convenció. «Si el núcleo fuera una lenteja, el átomo sería una catedral» (5 mm × 30 000 = 150 m). Está en `src/mundos/catedral.ts`: la nave se enciende desde la lucecita (`uV`), la cámara retrocede y sale por el rosetón, y la piedra se apaga mientras cada grano de vidrio vuela a su lugar en la nube de electrones (`uW`; los colores de los vitrales son los de la nube). De afuera queda solo el rosetón (`uQ.x`, `uQ.y`): hubo una fachada con torres y a Diego le pareció rara, una caja de alambre angosta. El rosetón es de pétalos, no de círculos con punto (parecían ojos), y no hay uno a cada lado y con las manchas de luz del piso sueltas y difusas (en fila parecían segmentos).
+
+El corte del 169,7 que vio Diego: cada toma giraba el átomo en otra medida. De ahí salieron dos pruebas: `empalmes` (con la mano a un lado, nada salta de lugar donde una toma pasa a la otra) y `formas` (ninguna lista trae un número roto: un NaN en un hilo dibuja franjas negras).
+
+### Lo aprendido
+
+- **Un hilo que se acerca se vuelve un tubo, y una fila de cosas iguales en profundidad se vuelve un cuerpo con segmentos.** Los hilos se apagan solos al engordar (en `luz.ts`); las copias del universo van desordenadas; las curvas de nivel son hilos finos y no puntos.
+- Dos núcleos de frente parecen un rostro: la célula se divide en diagonal y después nuestra célula se queda con una sola luz.
+- `l` en `luz({ l })` es la distancia al centro de la toma; para otro lugar está `lA(punto)`. Confundirlas quemaba la salida del agujero negro.
+- **Nada se cambia de golpe entre dos tomas.** `node tools/pruebas.mjs fino:1/6` mira veinte cuadros por tiempo y encuentra cualquier corte (Diego vio el 698; la prueba halló quince más, ya corregidos). Causas: una toma que termina con la cámara justo en el centro del vuelo (la distancia no puede ser cero), dos tomas con la misma lumbre (ahora conviven: `foco` y `focoB`), mundos que se quitan de la lista en vez de apagarse, y la parte negra (`tapa`) que aparece a medias. Solo dos golpes son a propósito: el choque (94) y el quark (129,8).
+- **Un vuelo que cruza muchas potencias en pocos tiempos quema:** lo de atrás se vuelve una estrellita y la estela estira lo que llega en rayos blancos (pasaba en el 72 y el 90; Diego lo notó). Poner la unidad de la toma cerca de la anterior, el mundo que se deja a la vista (`nido.en` delante de la cámara), y bajar la `estela` de la toma.
+- Un mundo que tapa (`negro`) no se quita de golpe: aparece y se va grano a grano (`tapa` entre 0 y 1; 2, siempre). Antes el valle quedaba como un óvalo negro dentro de la Tierra (354 a 358).
+- Lo que está repartido en todas las escalas (`tierraCerca`, `lunaCerca`) necesita `fina: true`, o de lejos arde.
+
+### Textos cambiados
+
+Diego los aprobó el 24 de diciembre («Sí, déjalos»). Los anteriores están en `main`, `src/i18n.ts`:
+
+1. El valle ya no dice «en el sur de Chile» (las obras no nombran un lugar propio): «Millones de árboles, y en cada uno, raíces, hojas y células.»
+2. El árbol: «Miles de hojas, y en cada una, millones de células» (decía once mil).
+3. Rótulo nuevo, El Sol: «Dentro cabría un millón de Tierras.»
+4. «Quizá» agregado en la nube de Oort, Más allá del horizonte y El multiverso.
+5. Las frases largas de A mitad de camino, En el centro, ¿Dónde estamos? y Hacia atrás van en dos partes. «¿Dónde estamos?», «Míralo hacia atrás» y «¿Y antes de eso?» van solas en la pantalla.
+
 ## Decisiones tomadas
-- Nombre: **Espacio** (igual en inglés: los títulos de la serie no se traducen), primera obra de la serie Espacio · Tiempo · Destino · Infinito; se llamó **Potencias** (homenaje a *Powers of Ten*) hasta el 26-10-2026. Publicada en drayzu.github.io/Espacio. Carpeta: `E:\Proyectos\ChatGPT\potencias`.
+- Nombre: **Espacio** (igual en inglés: los títulos de la serie no se traducen), primera obra de la serie Espacio · Tiempo · Destino · Infinito; se llamó **Potencias** (homenaje a *Powers of Ten*) hasta el 26-10-2026. Publicada en drayzu.github.io/Espacio. Carpeta: `E:\Proyectos\Horizontes\Espacio`.
 - Empieza directo en la longitud de Planck. Sin protagonista humano (se descartaron Atacama y el ojo).
 - **29 oct 2026 (Diego): más narración y atmósfera, con la voz de Infinito.** El guion está en `GUION.md` (borrador 1, 54 momentos, con la coda hacia Tiempo de `drayzu.github.io/RELEVOS.md`). **La apertura ya está hecha** (`src/engine/apertura.ts`): ya no hay portada al cargar. Empieza en negro con el punto verde agua de Infinito («Estás aquí.»), cae por un túnel de potencias de diez sin mundos (pista `velo`) hasta la espuma, y recién ahí llega el título (*HORIZONTES · 01*), con la marca y la regla (pistas `titulo` y `cromo`). La voz no trae de vuelta un protagonista humano: solo un punto. Diego aprobó el guion y **se hizo entero ese mismo día**: la voz en todos los mundos (con las cifras en la ficha de la lámina), tres pausas en que vuelve el punto (a mitad de camino, tu tamaño, en el centro) y la coda, en que el universo se encoge hasta un punto azul y pasa a Tiempo. El detalle está en `GUION.md`, sección «Cómo quedó en el código».
 - Stack: Vite + TypeScript + Three.js sin React. Fuentes: Instrument Serif, Geist y Geist Mono.
@@ -16,7 +72,10 @@ Viaje continuo de escalas en el navegador: de lo más pequeño (Planck, 10⁻³�
 - Descartado: capas ilustradas.
 - La página es **muy, muy larga**: decenas de mundos, de lo más pequeño a lo hipotético.
 
-## La aplicación (`index.html`, `npm run dev`, puerto 5181)
+## La versión publicada (rama `main`)
+
+*Lo que sigue describe la obra publicada, no el remake.*
+
 El viaje real, con **31 mundos** y momentos con nombre propio (unos 328 beats, cerca de 210.000 px de scroll; unos 11 minutos con **A**):
 
 espuma de Planck → la gran unificación (hipótesis) → el desierto → el límite de lo visto (LHC) → protón → núcleo de carbono → el vacío del átomo → átomo → ADN → nucleosomas → cromatina → célula → tejido de una hoja → hoja → árbol → valle → Tierra → la Tierra y la Luna → Sistema Solar → Voyager 1 → nube de Oort → estrellas vecinas → la ola de Radcliffe (Orión) → Vía Láctea → Grupo Local → red cósmica → universo observable → más allá del horizonte (hipótesis) → multiverso (hipótesis) → el paisaje de cuerdas (hipótesis) → el universo matemático (hipótesis).
