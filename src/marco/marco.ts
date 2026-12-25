@@ -119,6 +119,19 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/**
+ * The language to open in, the same way in every piece: the one asked for (`?lang=`), the last one
+ * chosen anywhere on the site (the portal keeps it under the same name), or the browser's. With
+ * `?cap` it is Spanish unless asked: the tests do not depend on the machine.
+ */
+export function idiomaInicial(): Lang {
+  const q = new URLSearchParams(location.search), pide = q.get('lang'), es = (x: string | null): x is Lang => x === 'es' || x === 'en';
+  if (es(pide)) { try { if (!q.has('cap')) localStorage.setItem('lang', pide); } catch { /* it is only for this visit */ } return pide; }
+  if (q.has('cap')) return 'es';
+  try { const g = localStorage.getItem('lang'); if (es(g)) return g; } catch { /* nothing kept */ }
+  return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+}
+
 export function crearMarco(op: MarcoOpciones) {
   const obra = SERIE.find((o) => o.id === op.obra)!;
   const i = SERIE.indexOf(obra);

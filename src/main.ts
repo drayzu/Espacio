@@ -20,7 +20,7 @@ import { luzDeCiudades } from './ciudad-luces';
 import { dibujar, escala, FONT, ink, lamina, regla, titulo, type Mundo } from './placa';
 import { SIGNOS, type Lang } from './textos';
 import { LAMINAS } from './laminas';
-import { crearMarco } from './marco/marco';
+import { crearMarco, idiomaInicial } from './marco/marco';
 import { crearSonido } from './sonido';
 import { CARBONO } from './mano';
 import { MOMENTOS } from './momentos';
@@ -51,12 +51,7 @@ const num = (k: string, d: number) => { const v = Number(params.get(k)); return 
 const capM = /^(\d+)x(\d+)$/.exec(params.get('cap') ?? '');
 const fijo = capM ? { w: +capM[1], h: +capM[2] } : null;
 if (fijo) document.body.classList.add('is-cap');
-/** Its language: the one asked for, the last one chosen, or the browser's. */
-const lang: Lang = (() => {
-  const q = params.get('lang'); if (q === 'es' || q === 'en') { try { if (!fijo) localStorage.setItem('potencias.lang', q); } catch {} return q; }
-  try { const g = localStorage.getItem('potencias.lang'); if (g === 'es' || g === 'en') return g; } catch {}
-  return fijo || navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
-})();
+const lang: Lang = idiomaInicial();
 document.documentElement.lang = lang;
 const tactil = matchMedia('(pointer: coarse)').matches;
 const calma = matchMedia('(prefers-reduced-motion: reduce)');
