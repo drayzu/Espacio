@@ -576,3 +576,28 @@ body.marco-con-mapa .marco-fin {
     animation: none;
   }
 }
+
+/* La espera, mientras la obra se prepara: solo la luz. */
+.marco-espera {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 2px var(--marco-acento), 0 0 34px 8px color-mix(in srgb, var(--marco-acento) 40%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  animation: marco-respira 1.7s 0.35s ease-in-out infinite alternate;
+}
+@keyframes marco-respira {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 0.85; transform: scale(1); }
+}
+body.marco-abriendo #scene,
+body.marco-abriendo #placa { opacity: 0; }
+body.marco-abierta #scene,
+body.marco-abierta #placa { transition: opacity 1s ease; }
+.marco-espera.se-va { animation: none; opacity: 0; transition: opacity 0.8s ease; }

@@ -415,6 +415,21 @@ export function crearMarco(op: MarcoOpciones) {
     /** Refleja un cambio hecho por la obra misma. */
     lamina: (on: boolean) => encender('lamina', on),
     sonido: (on: boolean) => encender('sonido', on),
+    /** Mientras la obra se prepara: una luz pequeña que respira (la anima el navegador, así que no se detiene), y después la obra aparece. Con `tapa` en falso, la luz queda sobre lo que ya se ve: el viaje espera a que lo que sigue esté listo. */
+    espera: (listo: Promise<unknown>, tapa = true) => {
+      if (document.body.classList.contains('is-cap')) return;
+      const luz = document.createElement('i');
+      luz.className = 'marco-espera';
+      luz.setAttribute('aria-hidden', 'true');
+      document.body.append(luz);
+      if (tapa) document.body.classList.add('marco-abriendo');
+      void listo.finally(() => {
+        document.body.classList.remove('marco-abriendo');
+        document.body.classList.add('marco-abierta');
+        luz.classList.add('se-va');
+        setTimeout(() => luz.remove(), 1200);
+      });
+    },
     /** 0 despierto … 1 en reposo, suavizado: para lo que la obra dibuja en su lienzo (la regla). */
     get reposo() {
       return reposo;

@@ -154,6 +154,7 @@ const marco = crearMarco({
     idioma: () => { const q = new URLSearchParams(location.search); q.set('lang', lang === 'es' ? 'en' : 'es'); q.set('p', meta.toFixed(1)); location.search = q.toString(); },
   },
 });
+marco.espera(listo);
 
 // ---------------------------------------------------------------- the visitor
 
