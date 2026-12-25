@@ -39,7 +39,7 @@ export const SERIE: Obra[] = [
   { id: 'infinito', n: '04', nombre: 'Infinito', q: { es: '¿Qué hay más allá?', en: 'What lies beyond?' }, color: '#c9b4ff', url: 'https://drayzu.github.io/Infinito/' },
   { id: 'mente', n: '05', nombre: 'Mente', q: { es: '¿Quién mira?', en: 'Who is watching?' }, color: '#ffd180', url: 'https://drayzu.github.io/Mente/' },
   { id: 'abismo', n: '06', nombre: 'Abismo', q: { es: '¿Para qué seguir?', en: 'Why go on?' }, color: '#ff6f91', url: 'https://drayzu.github.io/Abismo/' },
-  { id: 'vida', n: '07', nombre: 'Vida', q: { es: '¿Qué hacemos con ella?', en: 'What do we do with it?' }, color: '#ffc4a3' },
+  { id: 'vida', n: '07', nombre: 'Vida', q: { es: '¿Qué hacemos con ella?', en: 'What do we do with it?' }, color: '#ffc4a3', url: 'https://drayzu.github.io/Vida/' },
 ];
 
 const TXT: Record<Lang, Record<string, string>> = {
@@ -95,6 +95,24 @@ export interface Estado {
   /** La tarjeta final (0..1). */
   fin?: number;
 }
+
+/** Lo que las obras comparten entre sí y con el portal (están en el mismo sitio). */
+const SONIDO = 'horizontes:sonido';
+const LUZ = 'horizontes:luz';
+const lee = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const guarda = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    // (Sin permiso para guardar: no se recuerda, y nada más.)
+  }
+};
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -258,7 +276,10 @@ export function crearMarco(op: MarcoOpciones) {
     lamina: () => (op.acciones.lamina ? encender('lamina', op.acciones.lamina()) : avisar('lamina')),
     sonido: () => {
       if (!op.acciones.sonido) return avisar('sonido');
-      void Promise.resolve(op.acciones.sonido()).then((on) => encender('sonido', on));
+      void Promise.resolve(op.acciones.sonido()).then((on) => {
+        encender('sonido', on);
+        guarda(SONIDO, on ? 'on' : 'off');
+      });
     },
     pantalla: () => {
       if (!pantallaPosible) return;
@@ -282,6 +303,23 @@ export function crearMarco(op: MarcoOpciones) {
     if (c) hacer[c]();
   });
 
+  // El sonido elegido viaja con quien mira: si lo dejó puesto en otra obra (o en el portal), aquí
+  // vuelve con su primer gesto, que es cuando el navegador lo permite. Abismo espera a que se lo pidan.
+  if (lee(SONIDO) === 'on' && op.acciones.sonido && obra.id !== 'abismo') {
+    const GESTOS = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'] as const;
+    const callar = () => GESTOS.forEach((g) => removeEventListener(g, suena, true));
+    const suena = (ev: Event) => {
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;
+      const k = ev as KeyboardEvent;
+      if (ev.type === 'keydown' && (k.altKey || k.ctrlKey || k.metaKey || ['Tab', 'Escape', 'Shift'].includes(k.key))) return;
+      callar();
+      // (Su propio botón o su tecla: ya lo hace él.)
+      if ((ev.target instanceof Node && chips.sonido.contains(ev.target)) || (ev.type === 'keydown' && k.key.toLowerCase() === 's')) return;
+      if (!chips.sonido.classList.contains('is-on')) void Promise.resolve(op.acciones.sonido!()).then((on) => encender('sonido', on));
+    };
+    GESTOS.forEach((g) => addEventListener(g, suena, { capture: true, passive: true }));
+  }
+
   // El reposo, y la cuenta regresiva que cualquier gesto corta.
   let quieto = 0;
   let ultimoGesto = 0;
@@ -299,6 +337,7 @@ export function crearMarco(op: MarcoOpciones) {
   let final = 0;
   let ultimoPlay = -1e9;
   let finVisto = false;
+  let llegado = false;
   let cuentaDesde = 0;
   let cuentaViva = false;
   let antes = performance.now();
@@ -315,6 +354,16 @@ export function crearMarco(op: MarcoOpciones) {
       antes = now;
       const cromo = s.cromo ?? 1;
       const enFin = (s.fin ?? 0) > 0.5;
+      if (enFin && !llegado) {
+        // Se llegó al final: el portal enciende esta obra. (Lo que cada obra deja en la luz lo guarda ella.)
+        llegado = true;
+        try {
+          const luz = JSON.parse(lee(LUZ) ?? '{}') as Record<string, unknown>;
+          if (!(obra.id in luz)) guarda(LUZ, JSON.stringify({ ...luz, [obra.id]: 1 }));
+        } catch {
+          guarda(LUZ, JSON.stringify({ [obra.id]: 1 }));
+        }
+      }
       const quietoAhora = document.body.classList.contains('marco-quieto') && !enFin && !mapaAbierto && (s.inicio ?? 0) < 0.5;
       reposo += ((quietoAhora ? 1 : 0) - reposo) * Math.min(1, dt * (quietoAhora ? 1.4 : 6));
       final += ((enFin ? 1 : 0) - final) * Math.min(1, dt * 2.5);

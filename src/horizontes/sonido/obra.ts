@@ -71,11 +71,33 @@ export function crearSonido<S extends Sonando = Sonando>(cfg: Config, escenas: R
       on = !on;
       if (on) {
         armando ??= armar();
+        void ctx!.resume(); // (within the gesture: some browsers do not let it start later)
         await armando;
-        void ctx!.resume();
       }
       motor?.volumen(on ? NIVEL : 0, on ? 0.8 : 0.3);
       return on;
+    },
+    /** Builds the instruments ahead of time, unheard, so that the first gesture sounds at once. */
+    async preparar() {
+      armando ??= armar();
+      await armando;
+    },
+    /** On (if it was not), coming up slowly: for a first gesture that did not ask for sound by name. */
+    async despertar(tau = 1.4) {
+      const estaba = on;
+      on = true;
+      armando ??= armar();
+      void ctx!.resume();
+      await armando;
+      if (on && !estaba) motor?.volumen(NIVEL, tau);
+    },
+    /** Whether the browser lets it be heard yet. */
+    get suena() {
+      return on && ctx?.state === 'running';
+    },
+    /** Dims it (0..1 of its level) without turning it off: on the way to another page. */
+    atenuar(k: number, tau = 0.4) {
+      motor?.volumen(on ? NIVEL * k : 0, tau);
     },
     /** Per frame, from the journey. */
     update(s: S) {
