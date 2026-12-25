@@ -13,19 +13,22 @@ interface Vivo { capas: Record<string, Capa>; nace: number; puesto: boolean }
  * A world that is not ready yet is simply dark, and lights up when it comes.
  */
 export function crearMundos(scene: THREE.Scene, renderer: THREE.WebGLRenderer, texturas: Record<string, THREE.IUniform>, parte: number, quieto = false) {
-  const vivos = new Map<string, Vivo>(), pedidos = new Set<string>(), cola: string[] = [], libres: Worker[] = [], esperan = new Map<string, (() => void)[]>(), nuevos: string[] = [];
+  const vivos = new Map<string, Vivo>(), pedidos = new Set<string>(), cola: string[] = [], libres: Worker[] = [], esperan = new Map<string, (() => void)[]>(), nuevos: { n: string; capas: Capa[] }[] = [];
   const mezcla = new THREE.Matrix4(), rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: true }), ojo = new THREE.PerspectiveCamera(); let alLlegar: ((n: string, v: Record<string, Capa>) => void) | null = null;
   const reparte = () => { while (cola.length && libres.length) { const n = cola.shift()!; libres.pop()!.postMessage({ nombre: n, n: parte }); } };
   for (let i = 0; i < Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 2)); i++) {
     const w = new Worker(new URL('../mundos/obrero.ts', import.meta.url), { type: 'module' }); libres.push(w);
-    w.onmessage = (e: MessageEvent<{ nombre: string; datos: Record<string, Datos> }>) => { libres.push(w); const { nombre, datos } = e.data, capas: Record<string, Capa> = {}; for (const [k, d] of Object.entries(datos)) { const o = MUNDOS[nombre].partes[k]; capas[k] = crearCapa(d, o, o.mapa ? texturas[o.mapa] : undefined); scene.add(capas[k].obj); } vivos.set(nombre, { capas, nace: -1, puesto: false }); nuevos.push(nombre); reparte(); };
+    w.onmessage = (e: MessageEvent<{ nombre: string; datos: Record<string, Datos> }>) => { libres.push(w); const { nombre, datos } = e.data, capas: Record<string, Capa> = {}; for (const [k, d] of Object.entries(datos)) { const o = MUNDOS[nombre].partes[k]; capas[k] = crearCapa(d, o, o.mapa ? texturas[o.mapa] : undefined); scene.add(capas[k].obj); } vivos.set(nombre, { capas, nace: -1, puesto: false });
+      // (Its programs first, on the side: a world drawn before they are ready stops the page until they are.)
+      const solo = new THREE.Scene(); solo.children = Object.values(capas).map((c) => c.obj); const r = renderer.getRenderTarget(); renderer.setRenderTarget(rt); const pronto = renderer.compileAsync(solo, ojo); renderer.setRenderTarget(r);
+      void pronto.catch(() => {}).then(() => nuevos.push({ n: nombre, capas: Object.values(capas) })); reparte(); };
     w.onerror = (e) => console.error('mundo', e.message);
   }
-  /** What has just come goes to the graphics card now, one world at a time, before it is needed. */
+  /** What has just come goes to the graphics card now, one layer at a time, before it is needed. */
   const estrenar = () => {
-    const n = nuevos.shift(); if (!n) return false; const v = vivos.get(n); if (!v) return true; const antes = scene.children.filter((o) => o.visible); for (const o of antes) o.visible = false;
-    for (const c of Object.values(v.capas)) { c.obj.visible = true; c.u.uA && (c.u.uA.value = 0); } const r = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(scene, ojo); renderer.setRenderTarget(r); for (const c of Object.values(v.capas)) c.obj.visible = false; for (const o of antes) o.visible = true;
-    v.puesto = true; alLlegar?.(n, v.capas); for (const f of esperan.get(n) ?? []) f(); esperan.delete(n); return true;
+    if (!nuevos.length) return false; const { n, capas } = nuevos[0], v = vivos.get(n), c = capas.shift(); if (!capas.length) nuevos.shift(); if (!v || !c) return true; const antes = scene.children.filter((o) => o.visible); for (const o of antes) o.visible = false;
+    c.obj.visible = true; c.u.uA && (c.u.uA.value = 0); const r = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(scene, ojo); renderer.setRenderTarget(r); c.obj.visible = false; for (const o of antes) o.visible = true;
+    if (capas.length) return true; v.puesto = true; alLlegar?.(n, v.capas); for (const f of esperan.get(n) ?? []) f(); esperan.delete(n); return true;
   };
   return {
     pedir(ns: string[]) { for (const n of ns) { if (!MUNDOS[n]) throw new Error(`mundo: ${n}`); if (!pedidos.has(n)) { pedidos.add(n); cola.push(n); } } reparte(); },

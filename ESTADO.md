@@ -2,6 +2,13 @@
 
 Viaje continuo de escalas en el navegador: de lo más pequeño (Planck, 10⁻³⁵ m) a lo más grande (universo observable y multiverso, 10²⁷ m y más allá). Lo visual va por sobre todo: el zoom es la experiencia, máximo una frase por mundo.
 
+## 25 de diciembre de 2026 (asistente; rama local `serie`, sin subir)
+
+- El idioma elegido se recuerda de una obra a otra (`idiomaInicial` en `src/marco/marco.ts`), y mientras la obra se prepara se ve una luz pequeña que respira (`marco.espera`).
+- **Fluidez** (`src/motor/fluidez.ts`): mide lo que tarda la tarjeta de video en cada cuadro y ajusta sola la nitidez de la película (de 1 a 0,48); vuelve a subir cuando sobra. No toca el lienzo de la página ni las letras. Antes se achicaba todo, para siempre, y cada cambio congelaba la página unos 200 ms.
+- **Ojo al medir:** Chrome usa la tarjeta integrada (AMD) aunque la RTX 2060 esté disponible. `GPU=fuerte node tools/pruebas.mjs ritmo` mide la RTX; sin eso, la integrada. Con la RTX: media 2,4 ms; solo pasa de 16,6 el 402 (23). En la integrada va a la velocidad de la pantalla.
+- **Los mundos llegan sin tirones** (`src/motor/mundos.ts`): primero se preparan sus programas, sin detener la página, y después suben a la tarjeta de a una capa. Al abrir se perdían 2,5 s en 36 tirones; ahora 0,6 s en unos pocos.
+
 ## El remake (rama `holograma`, solo en este PC)
 
 **Hecho el 23 de diciembre de 2026. Diego ya lo vio entero (24 de diciembre).** 808 tiempos, unos 15 minutos y 50 segundos con **A** (el publicado: 383 tiempos, unos 11 minutos y medio).

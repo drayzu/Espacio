@@ -6,6 +6,7 @@ import './style.css';
 import * as THREE from 'three';
 import { clamp, damp, smoothstep as ss } from './engine/math';
 import { crearEscenario } from './motor/pelicula';
+import { crearFluidez } from './motor/fluidez';
 import { crearCapa, U, type Datos } from './motor/luz';
 import { crearMundos, type Puesto } from './motor/mundos';
 import { donde, FIN, TOMAS, TRAMOS, unidad, vista, type Toma } from './guion';
@@ -248,9 +249,12 @@ function cuadro(P: number, t: number, dt: number) {
   const fA = A.film ?? FILM, fB = B ? (B.film ?? FILM) : fA, vel = calma.matches ? 0 : Math.abs(fuera(Math.min(FIN, P + 0.04)) - fuera(P)) / 0.04;
   escenario.bloom.strength = mez(fA[0], fB[0], k); escenario.bloom.radius = mez(fA[1], fB[1], k); escenario.bloom.threshold = mez(fA[2], fB[2], k); renderer.toneMappingExposure = mez(fA[3], fB[3], k) * (abierto || iris(P));
   escenario.acabado.uniforms.uVuelo.value = ss(0.35, 2.6, vel) * mez(A.estela ?? 1, B?.estela ?? A.estela ?? 1, k); escenario.acabado.uniforms.uDestello.value = Math.min(1, (A.destello?.(bA) ?? 0) + (B?.destello?.(Math.max(bB, 0)) ?? 0)) * (abierto ? 0 : 1) * (calma.matches ? 0.25 : 1);
+  if (!fijo && compilado) fluidez.antes();
   escenario.render(t);
+  if (!fijo) fluidez.despues();
 
-  // ---- The words.
+  // ---- The words, on their own sheet: as sharp as the page, whatever the film is.
+  { const W = escenario.papelW, H = escenario.papelH;
   const uu = Math.min(H / 860, W / 400);
   if (plate.width !== W || plate.height !== H) { plate.width = W; plate.height = H; limpia = true; }
   g.setTransform(1, 0, 0, 1, 0, 0); if (!limpia) g.clearRect(0, 0, W, H); limpia = false;
@@ -264,18 +268,14 @@ function cuadro(P: number, t: number, dt: number) {
   laminaK = damp(laminaK, laminaAbierta ? 1 : 0, 9, dt);
   if (laminaK > 0.005) lamina(g, uu, W, H, LAMINAS.filter(([d]) => P >= (TRAMOS.find((x) => x.id === d)?.desde ?? 1e9) + 1).at(-1)?.[1][lang] ?? LAMINAS[0][1][lang], laminaK, lang);
   if (params.has('beat')) { g.font = FONT.mono(12 * uu); g.fillStyle = ink(0.7); g.fillText(`${A.id} ${P.toFixed(1)}`, 44 * uu, 96 * uu); }
+  }
 }
 const inicio = (id: string) => TRAMOS.find((x) => x.id === id)!.desde, dCaida = inicio('caida'), dEsp = inicio('espuma'), dFin = inicio('punto'), dAtras = inicio('atras');
 
 // ---------------------------------------------------------------- keeping up
 
-/** If the machine cannot keep up, the film gets smaller. */
-let lentos = 0, mediaMs = 16;
-function alcanza(dt: number) {
-  if (fijo || document.hidden || !compilado || dt > 0.09) return;
-  mediaMs = mez(mediaMs, dt * 1000, 0.05); lentos = mediaMs > 21.5 ? lentos + 1 : Math.max(0, lentos - 2); if (lentos < 50) return;
-  lentos = 0; mediaMs = 16; if (escenario.dpr > 0.62) escenario.dpr = Math.max(0.6, escenario.dpr * 0.82);
-}
+/** If the machine cannot keep up, the film gets less sharp. */
+const fluidez = crearFluidez(escenario);
 /** On a phone only the worlds near are kept. */
 function cerca(P: number) {
   if (!tactil) return; const { i } = donde(P), si = new Set(TOMAS.slice(Math.max(0, i - 2), i + 4).flatMap((x) => DE.get(x)!)); mundos.pedir([...si]);
@@ -298,8 +298,8 @@ function bucle(now: number) {
   const Pa = P; P = quieta ?? damp(P, meta, 4.2, dt); if (Math.abs(P - meta) < 0.0005) P = quieta ?? meta;
   const e = escalaEn(P);
   if (sonido.on) sonido.update({ ...escenaEn(P), ritmo: dt > 0 ? (P - Pa) / dt : 0, salto: Math.abs(P - Pa) > 2, tiempo: now / 1000, e, velocidad: dt > 0 ? (e - eA) / dt : 0 });
-  eA = e; if (++vuelta % (compilado ? 6 : 1) === 0) { for (const n of mundosEn(P)) mundos.urge(n); mundos.estrenar(); } if (vuelta % 40 === 0) cerca(P);
-  cuadro(P, now / 1000, dt); alcanza(dt);
+  eA = e; if (++vuelta % (compilado ? 2 : 1) === 0) { for (const n of mundosEn(P)) mundos.urge(n); mundos.estrenar(); } if (vuelta % 40 === 0) cerca(P);
+  cuadro(P, now / 1000, dt); if (!fijo) fluidez.sigue(dt);
   if (P > FIN - 6) llevar();
   numero(P); marco.update({ p: P / FIN, playing: auto, cromo: ss(dEsp + 11, dEsp + 13, P), inicio: compilado ? 1 - ss(0.1, 0.9, P) : 0, fin: ss(FIN - 3.6, FIN - 1.6, P) });
   requestAnimationFrame(bucle);
@@ -319,7 +319,7 @@ let lienzo: HTMLCanvasElement | undefined;
 const api = {
   listo: async () => { await listo; }, trae,
   get total() { return FIN; }, get P() { return P; }, get carbono() { return { ...CARBONO }; },
-  get estado() { return { dpr: escenario.dpr, ms: +mediaMs.toFixed(1), auto, faltan: mundos.faltan.length }; },
+  get estado() { return { dpr: escenario.dpr, ...fluidez.estado, auto, faltan: mundos.faltan.length }; },
   pxDe: (b: number) => b * PX,
   get dentro() { return { vuelo: escenario.acabado.uniforms.uVuelo.value, foco: U.uFoco.value, ap: U.uAp.value, exp: renderer.toneMappingExposure, bloom: escenario.bloom.strength, noche: noche.u.uA.value, polvo: polvo.u.uA.value }; },
   foto,
@@ -354,6 +354,8 @@ const api = {
     const gl = renderer.getContext(), px = new Uint8Array(4), fin = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     cuadro(b, 50, 1 / 60); fin(); const t0 = performance.now(); for (let j = 0; j < n; j++) cuadro(b, 50 + j / 60, 1 / 60); fin(); return (performance.now() - t0) / n;
   },
+  /** The same with a film less sharp. */
+  costo(b: number, n = 4, nitidez = 1) { const antes = escenario.nitidez; escenario.nitidez = nitidez; const ms = api.ritmo(b, n); escenario.nitidez = antes; return ms; },
   async sonar(desde = 0, hasta = FIN, nombre = 'viaje') {
     const fps = 15, cuadros = []; for (let b = desde, k = 0; b < hasta; b += RITMO / fps, k++) cuadros.push({ ...escenaEn(b), ritmo: RITMO, salto: false, tiempo: k / fps, e: escalaEn(b), velocidad: (escalaEn(b + 0.01) - escalaEn(b)) * 100 * RITMO });
     const datos = await sonido.renderizar(cuadros, fps); await fetch(`/__guardar?f=capturas/sonido/${nombre}.wav`, { method: 'POST', body: datos }); return { segundos: cuadros.length / fps };

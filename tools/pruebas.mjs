@@ -83,7 +83,12 @@ if (hace('ritmo')) {
   const ms = await c.evaluar(`(async () => { const o = []; for (let b = ${(n - 1) * total / de + 0.5}; b <= ${n * total / de}; b += 2) { await viaje.trae([b]); o.push([b, viaje.ritmo(b, 8)]); } return o; })()`);
   const t = ms.reduce((a, x) => (x[1] > a[1] ? x : a));
   console.log(`4 · ritmo: el cuadro más caro ${t[1].toFixed(1)} ms (beat ${t[0]}); media ${(ms.reduce((a, x) => a + x[1], 0) / ms.length).toFixed(1)} ms`);
-  const l = ms.filter(([, m]) => m > 16.6); if (l.length) falla(`bajo 60 por segundo en: ${l.map(([b, m]) => `${b} (${m.toFixed(0)})`).join(', ')}`);
+  // What the page does when a frame costs too much: a film less sharp, and fewer points (src/motor/fluidez.ts). It fails if not even so.
+  const caros = ms.filter(([, m]) => m > 16.6); if (caros.length) {
+    const alivio = await c.evaluar(`(async () => { const o = []; for (const b of ${JSON.stringify(caros.map(([b]) => b))}) { await viaje.trae([b]); o.push([b, viaje.costo(b, 8, 0.48, 0.4)]); } return o; })()`), l = alivio.filter(([, m]) => m > 16.6);
+    console.log(`    a calidad completa pasan de 16,6 ms: ${caros.map(([b, m]) => `${b} (${m.toFixed(0)})`).join(', ')}`);
+    if (l.length) falla(`ni aligerado llega a 60 por segundo en: ${l.map(([b, m]) => `${b} (${m.toFixed(0)})`).join(', ')}`);
+  }
 }
 
 if (hace('scroll')) {

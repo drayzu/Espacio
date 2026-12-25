@@ -43,6 +43,8 @@ const Acabado = {
 export function crearEscenario(canvas: HTMLCanvasElement, fijo: { w: number; h: number } | null, dprMax = 1.5) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: true, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!fijo });
   let dpr = fijo ? 1 : Math.min(devicePixelRatio, dprMax);
+  /** How sharp the film is, over that of the page (0 … 1): what is written stays as sharp as ever. */
+  let nitidez = 1;
   renderer.setPixelRatio(dpr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -62,7 +64,7 @@ export function crearEscenario(canvas: HTMLCanvasElement, fijo: { w: number; h: 
   function ajustar() {
     size.set(fijo?.w ?? innerWidth, fijo?.h ?? innerHeight);
     renderer.setPixelRatio(dpr);
-    composer.setPixelRatio(dpr);
+    composer.setPixelRatio(dpr * nitidez);
     renderer.setSize(size.x, size.y, false);
     composer.setSize(size.x, size.y);
     camera.aspect = size.x / size.y;
@@ -75,8 +77,15 @@ export function crearEscenario(canvas: HTMLCanvasElement, fijo: { w: number; h: 
     get dpr() { return dpr; },
     /** Another resolution (the page lowers it if the machine cannot keep up). */
     set dpr(v: number) { dpr = v; ajustar(); },
-    get W() { return Math.round(size.x * dpr); },
-    get H() { return Math.round(size.y * dpr); },
+    get nitidez() { return nitidez; },
+    /** Only the film: neither the page's canvas nor its words are made again, so it can change on the way. */
+    set nitidez(v: number) { if (v === nitidez) return; nitidez = v; composer.setPixelRatio(dpr * v); },
+    /** The film's size. */
+    get W() { return Math.round(size.x * dpr * nitidez); },
+    get H() { return Math.round(size.y * dpr * nitidez); },
+    /** The page's. */
+    get papelW() { return Math.round(size.x * dpr); },
+    get papelH() { return Math.round(size.y * dpr); },
     render(time: number) { acabado.uniforms.uTime.value = time; composer.render(); },
   };
 }
