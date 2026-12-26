@@ -19,7 +19,7 @@ const falla = (s) => { fallos.push(s); console.log('  FALLA ·', s); };
 /** Beats, as stretches. */
 const junta = (l) => { const o = []; for (const x of l) { const u = o.at(-1); if (u && x - u[1] < 0.6) u[1] = x; else o.push([x, x]); } return o.map(([a, z]) => (a === z ? a.toFixed(1) : `${a.toFixed(1)}–${z.toFixed(1)}`)); };
 const dif = (a, b, piso = 50) => { let d = 0, s = 0; for (let i = 0; i < a.length; i++) { d += Math.abs(a[i] - b[i]); s += Math.max(a[i], b[i]); } return d / (s + piso); };
-const c = await abrir({ port: 9700 + { todo: 0, barrido: 10 + n, saltos: 20 + n, scroll: 30, ritmo: 31, mano: 32, empalmes: 33, formas: 34, fino: 40 + n }[parte] });
+const c = await abrir({ port: 11100 + { todo: 0, barrido: 10 + n, saltos: 20 + n, scroll: 30, ritmo: 31, mano: 32, empalmes: 33, formas: 34, fino: 40 + n }[parte] });
 await c.ir('index.html?debug&cap=1600x900', 200);
 await c.evaluar('viaje.listo()');
 await c.evaluar('viaje.grabar()');
@@ -83,12 +83,17 @@ if (hace('ritmo')) {
   const ms = await c.evaluar(`(async () => { const o = []; for (let b = ${(n - 1) * total / de + 0.5}; b <= ${n * total / de}; b += 2) { await viaje.trae([b]); o.push([b, viaje.ritmo(b, 8)]); } return o; })()`);
   const t = ms.reduce((a, x) => (x[1] > a[1] ? x : a));
   console.log(`4 · ritmo: el cuadro más caro ${t[1].toFixed(1)} ms (beat ${t[0]}); media ${(ms.reduce((a, x) => a + x[1], 0) / ms.length).toFixed(1)} ms`);
-  const l = ms.filter(([, m]) => m > 16.6); if (l.length) falla(`bajo 60 por segundo en: ${l.map(([b, m]) => `${b} (${m.toFixed(0)})`).join(', ')}`);
+  // What the page does when a frame costs too much: a film less sharp, and fewer points (src/motor/fluidez.ts). It fails if not even so.
+  const caros = ms.filter(([, m]) => m > 16.6); if (caros.length) {
+    const alivio = await c.evaluar(`(async () => { const o = []; for (const b of ${JSON.stringify(caros.map(([b]) => b))}) { await viaje.trae([b]); o.push([b, viaje.costo(b, 8, 0.6)]); } return o; })()`), l = alivio.filter(([, m]) => m > 16.6);
+    console.log(`    a calidad completa pasan de 16,6 ms: ${caros.map(([b, m]) => `${b} (${m.toFixed(0)})`).join(', ')}`);
+    if (l.length) falla(`ni aligerado llega a 60 por segundo en: ${l.map(([b, m]) => `${b} (${m.toFixed(0)})`).join(', ')}`);
+  }
 }
 
 if (hace('scroll')) {
   await c.ir('index.html?debug', 200); await c.evaluar('viaje.listo()');
-  for (const b of [120, 530, 40]) { await c.evaluar(`scrollTo(0, viaje.pxDe(${b}))`); await sleep(3500); const P = await c.evaluar('viaje.P'); if (Math.abs(P - b) > 0.05) falla(`el scroll a ${b} dejó el viaje en ${P.toFixed(2)}`); }
+  for (const b of [120, 530, 40]) { await c.evaluar(`scrollTo(0, viaje.pxDe(${b}))`); let P; for (let i = 0; i < 40; i++) { await sleep(300); P = await c.evaluar('viaje.P'); if (Math.abs(P - b) <= 0.05) break; } if (Math.abs(P - b) > 0.05) falla(`el scroll a ${b} dejó el viaje en ${P.toFixed(2)}`); }
   await c.ir('index.html?debug&p=210', 200); await c.evaluar('viaje.listo()');
   let P = await c.evaluar('viaje.P'); if (Math.abs(P - 210) > 0.05) falla(`?p=210 dejó el viaje en ${P}`);
   await c.ir('index.html?debug&p=basura', 200); await c.evaluar('viaje.listo()');

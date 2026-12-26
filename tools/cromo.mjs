@@ -8,7 +8,7 @@ export const BASE = process.env.BASE ?? 'http://localhost:5181/';
 
 /** Opens a page. `errores` counts what the page threw or logged as error or warning. */
 export async function abrir({ port = 9349, w = 1600, h = 900 } = {}) {
-  const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${join(tmpdir(), `espacio-cromo-${port}`)}`, `--window-size=${w},${h}`, '--ignore-gpu-blocklist', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+  const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${join(tmpdir(), `espacio-cromo-${port}`)}`, `--window-size=${w},${h}`, '--ignore-gpu-blocklist', ...(process.env.GPU === 'fuerte' ? ['--force_high_performance_gpu'] : []), '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
   let target;
   for (let i = 0; i < 50 && !target; i++) {
     await sleep(200);
